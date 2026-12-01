@@ -28,4 +28,8 @@ The demonstration, synthetic speech and renderer fixtures, focused tests, depend
 
 Niloy Roy contributed most of LearningBuddy's frontend, LangGraph orchestration across the application, and avatar/application integration. LearningBuddy is collaborative; other team members trained the avatar model. The selected integration component does not represent a claim of sole authorship of the project or development of its underlying language, speech, or avatar models.
 
-The sample uses HTTPX for the renderer boundary and FastAPI's exception type. Dependencies retain their respective licenses. No project license was identified at the selected source root, and this sample does not assign a new open-source license to the existing implementation. The full application remains private.
+The sample uses HTTPX for the renderer boundary and FastAPI's exception type. Dependencies retain their respective licenses. No project license was identified at the selected source root, and this sample does not assign a new open-source license to the existing implementation.
+
+## Publication scope
+
+The main LearningBuddy codebase contains proprietary implementation details and remains private pending publication of the second-stage research paper. This repository shares a focused, independently executable integration component.

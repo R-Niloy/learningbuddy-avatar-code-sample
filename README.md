@@ -4,7 +4,13 @@
 
 LearningBuddy supports psychiatric interview practice through conversational virtual patients, speech, avatar presentation, and structured feedback. This code sample focuses on the application component that coordinates speech and avatar media for a patient response.
 
-The excerpt includes the complete `AvatarManager`, its job and chunk data structures, and text helpers. It illustrates asynchronous service integration: reusing repeated requests, binding jobs to an active session, bounding preparation ahead of playback, retaining speech when rendering fails, and cleaning up cancelled or expired media. The full application remains private.
+The excerpt includes the complete `AvatarManager`, its job and chunk data structures, and text helpers. It illustrates asynchronous service integration: reusing repeated requests, binding jobs to an active session, bounding preparation ahead of playback, retaining speech when rendering fails, and cleaning up cancelled or expired media.
+
+## Why this is a focused sample
+
+LearningBuddy is a larger research platform spanning the frontend, LangGraph orchestration, speech services, avatar integration and deployment components. This repository isolates a runnable component so its implementation and behavior can be reviewed independently of the full platform.
+
+The main codebase contains proprietary implementation details and remains private pending publication of the second-stage research paper.
 
 ## Start here
 
