@@ -3,5 +3,11 @@ __pycache__/
 *.py[cod]
 .env
 .env.*
+!.env.example
 *.log
 .pytest_cache/
+.local/
+web/node_modules/
+web/dist/
+output/
+.playwright-cli/
