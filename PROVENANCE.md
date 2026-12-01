@@ -19,7 +19,7 @@ The manager and helper implementation bodies are retained. This sample excludes 
 ## Standalone adaptations
 
 - Imports are limited to the selected component's dependencies. The package initializer does not import the application's voice, realtime, or configuration modules.
-- The production accounting import is replaced by `demo_costs.py`, which implements the same accounting calls as inert operations. The coordinator retains its accounting call sites, but the sample does not calculate costs or persist accounting records.
+- The production accounting import is replaced by `demo_costs.py`, which implements the same accounting calls as inert operations. The coordinator retains its accounting call sites, but this preserved excerpt does not calculate costs or persist accounting records.
 - The sample uses its own package name and relative helper imports. It does not depend on the original repository layout or clinical case-assignment files.
 
 The demonstration, synthetic speech and renderer fixtures, focused tests, dependency file, and accompanying documentation are new material prepared for this standalone sample. They are not presented as historical application code. Synthetic payloads contain no patient sessions or recordings.
@@ -32,4 +32,12 @@ The sample uses HTTPX for the renderer boundary and FastAPI's exception type. De
 
 ## Publication scope
 
-The main LearningBuddy codebase contains proprietary implementation details and remains private pending publication of the second-stage research paper. This repository shares a focused, independently executable integration component.
+The main LearningBuddy codebase contains proprietary implementation details and remains private pending publication of the second-stage research paper. This repository shares a focused integration excerpt and a newly written miniature platform.
+
+## Mini-platform adaptation
+
+`mini_platform/`, `web/`, `tests/test_platform.py` and `docs/MINI_PLATFORM.md` were added as a new standalone adaptation on December 1, 2026. They recreate a small, reviewable version of the platform's functional boundaries: access control, the learner journey, LangGraph orchestration, usage accounting and admin diagnostics.
+
+These files are not presented as historical source extracted from the private application. Their fictional cases, deterministic provider, example feedback and illustrated partner were written for this sample. The original research prompts, case catalogue, assessment instruments, participant records, speech providers, avatar model and deployment configuration are not included.
+
+The previously selected `avatar_sample` class bodies and text helpers remain unchanged. Its no-op cost adapter belongs to the preserved coordinator demonstration; the new mini platform has a separate working local usage ledger. Its web illustration is independent of the preserved renderer integration.

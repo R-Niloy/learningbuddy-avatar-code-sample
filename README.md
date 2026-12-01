@@ -1,67 +1,117 @@
-# LearningBuddy: Avatar Media Coordination
+# LearningBuddy Mini Platform
 
 [![Verify sample](https://github.com/R-Niloy/learningbuddy-avatar-code-sample/actions/workflows/verify.yml/badge.svg)](https://github.com/R-Niloy/learningbuddy-avatar-code-sample/actions/workflows/verify.yml)
 
-LearningBuddy supports psychiatric interview practice through conversational virtual patients, speech, avatar presentation, and structured feedback. This code sample focuses on the application component that coordinates speech and avatar media for a patient response.
+A runnable, small-scale view of LearningBuddy: learner and administrator access, fictional patient conversations, case presentation, formative feedback, session history, usage estimates and execution diagnostics. React/TypeScript talks to a FastAPI backend, with LangGraph coordinating the workflow and SQLite preserving local state.
 
-The excerpt includes the complete `AvatarManager`, its job and chunk data structures, and text helpers. It illustrates asynchronous service integration: reusing repeated requests, binding jobs to an active session, bounding preparation ahead of playback, retaining speech when rendering fails, and cleaning up cancelled or expired media.
+**Offline by default.** No API key, GPU or paid call is needed after dependency installation. An optional OpenAI adapter accepts your own server-side configuration. All included cases are newly written fiction, and demonstration scores are not clinical assessments.
 
-## Why this is a focused sample
+![A completed fictional training session, feedback and simulated usage](docs/images/mini-platform.png)
 
-LearningBuddy is a larger research platform spanning the frontend, LangGraph orchestration, speech services, avatar integration and deployment components. This repository isolates a runnable component so its implementation and behavior can be reviewed independently of the full platform.
+## Why this is a sample
 
-The main codebase contains proprietary implementation details and remains private pending publication of the second-stage research paper.
+LearningBuddy is a larger collaborative research platform. Its main codebase contains proprietary implementation details and remains private pending publication of the second-stage research paper. This repository provides a reviewable standalone sample without distributing research cases, participant records, operational credentials or model assets.
 
-## Start here
+There are two clearly separated parts:
 
-| Resource | Purpose |
-| --- | --- |
-| [Agent guide](AGENTS.md) | Repository map, commands and verification boundaries |
-| [Architecture](docs/ARCHITECTURE.md) / [PDF](docs/ARCHITECTURE.pdf) | Component responsibilities and lifecycle |
-| [Source and adaptations](PROVENANCE.md) | Existing implementation, standalone changes and attribution |
-| [Coordinator](avatar_sample/avatar.py) | Main implementation |
-| [Tests](tests/test_coordination.py) | Observable lifecycle and streaming behavior |
-| [Demo](avatar_sample/demo.py) | Executable introduction |
+- **`mini_platform/` and `web/`:** a new standalone adaptation of the platform's boundaries. It demonstrates the full learner/admin journey at a manageable scale; it is not the historical production application.
+- **`avatar_sample/`:** the previously published source excerpt, including the complete original avatar coordinator and text helpers. Its synthetic renderer tests remain independent of the web illustration.
 
-## Contribution
+[PROVENANCE.md](PROVENANCE.md) records the source revision and adaptations. My LearningBuddy contributions include most of the frontend, LangGraph orchestration across the application and avatar/application integration. Other team members trained the avatar model.
 
-My contributions to LearningBuddy include most of the frontend, LangGraph orchestration across the application, and the integration between the application and the avatar system. LearningBuddy is a collaborative project; other team members trained the avatar model. This sample presents the application integration component and does not claim authorship of the underlying generation models.
+[Portfolio](https://www.royniloy.com/) · [Research platform](https://www.ippregistry.ca/) · [Related publication](https://mededu.jmir.org/2026/1/e88580/)
 
-Further details: [portfolio](https://www.royniloy.com/) · [research platform](https://www.ippregistry.ca/) · [related publication](https://mededu.jmir.org/2026/1/e88580/).
+## Start locally
 
-## Scope
-
-The coordination implementation and text helpers come from the existing application. The standalone package uses narrowed imports and a no-op accounting adapter; the synthetic fixtures, demonstration, and focused tests accompany the excerpt. [PROVENANCE.md](PROVENANCE.md) records the source revision, selected components, and adaptations.
-
-The sample supplies synthetic session state, a fake speech function, and an HTTPX mock renderer. These exercise the coordinator without credentials, a GPU, or external services. Synthetic audio and video bytes illustrate control flow and cannot be played as real media. The application routes, browser interface, LangGraph workflows, provider implementations, renderer, and model assets are outside this sample.
-
-## Setup and execution
-
-Use Python 3.12. From the repository root, in Windows PowerShell:
+Use Python 3.12 and Node.js 22. Run commands from the repository root. In Windows PowerShell:
 
 ```powershell
 python -m venv .venv
 .venv\Scripts\python -m pip install -r requirements.txt
-.\.venv\Scripts\Activate.ps1
-python -m unittest discover -s tests -v
-python -m avatar_sample.demo
+npm.cmd --prefix web ci
+npm.cmd --prefix web run build
+.venv\Scripts\python -m mini_platform bootstrap
+.venv\Scripts\python -m mini_platform serve
 ```
 
-On macOS or Linux:
+Open **http://127.0.0.1:3072**. Bootstrap prints freshly generated passwords for `learner` and `admin` once. Save them privately; rerunning bootstrap does not reset existing accounts. There is no shared default password. Optional private-file output: `bootstrap --credentials-file .local/credentials.private.json`; an existing file is never overwritten.
 
-```sh
-python -m venv .venv
-.venv/bin/python -m pip install -r requirements.txt
-.venv/bin/python -B -m unittest discover -s tests -v
-.venv/bin/python -B -m avatar_sample.demo
+On macOS/Linux, replace `.venv\Scripts\python` with `.venv/bin/python` and `npm.cmd` with `npm`. The same build is served by FastAPI, so only one running server is needed. During frontend development, use `npm --prefix web run dev` in a second terminal; Vite on port 3073 proxies `/api` to port 3072.
+
+The database is **`.local/learningbuddy.sqlite3`**, viewable with a SQLite browser. Accounts, passwords, sessions and local logs stay in the ignored `.local/` directory. Do not share it. Run one backend process against a database; multi-worker deployment is outside this sample.
+
+## Walk through it
+
+1. Sign in as `learner`, choose a case and send a question.
+2. Continue to case presentation, send a summary and generate feedback.
+3. Complete the session; reopen it through **Session history**. Export its JSON from the workspace.
+4. Open **My usage** for recorded call purposes, token counts, latency and estimated cost.
+5. Sign in as `admin`. Inspect **Overview & costs**, **People & access**, and **Traces & debugging**. Administrators can review other learners' sessions, but cannot submit their turns.
+6. Start an administrator-owned case. Select **Provider timeout** or **Invalid model output** under **Failure demonstration**, then send a message. Review the visible failure and trace, restore **Normal response**, and retry.
+
+The illustrated partner is a lightweight React/SVG boundary demonstration. **Read latest reply** uses an installed local English browser voice if available; otherwise text remains usable. It does not run the research avatar model, perform speech recognition or represent model-generated lip synchronization. The original coordinator's separate tests use transport fixture bytes that are not playable media.
+
+## Costs and logs
+
+- Demo token counts use a transparent character heuristic and illustrative rates. They represent no expenditure.
+- Live token counts come from provider usage. Prices use your configured USD-per-million rates, with the rate date stored on each event. Cached input is conservatively priced as ordinary input.
+- Calls reserve an estimated allowance before execution. Unknown usage and interrupted live calls retain their reservation, rather than appearing as free. Reservations are conservative admission estimates, not a guaranteed provider billing cap. Provider invoices, pricing changes and actual tokenization can differ.
+- Invalid output can still consume tokens: usage is recorded before output validation. A failed response does not overwrite the saved conversation.
+- Admin traces show input validation, request/run correlation, workflow stages and failure reasons. Transcripts are accessed through authenticated session endpoints. Passwords, API keys, raw provider errors and hidden model reasoning are not included in traces.
+- JSON request logs go to the backend console. To keep them on Windows:
+
+```powershell
+.venv\Scripts\python -m mini_platform serve 2>&1 | Tee-Object -FilePath .local/server.log
 ```
 
-Dependency installation requires the listed packages to be available. The tests and demonstration are designed to run offline after installation. If environment activation is unavailable, invoke the final two commands with `.venv\Scripts\python` in place of `python`.
+LangSmith tracing is explicitly disabled for this standalone workflow. The demo does not need an observability account.
 
-Validated on Windows with Python 3.12.0, FastAPI 0.135.3, and HTTPX 0.28.1: all 11 focused tests and the offline demonstration passed. Tests block real socket connections and use injected synthetic speech and renderer boundaries. This verification covers the standalone coordinator, without running the full application or generation models.
+## Optional real AI
 
-The [verification workflow](.github/workflows/verify.yml) runs the same tests and demo on Windows and Linux. The demo reports duplicate-job reuse, a simulated renderer failure retaining audio, bounded preparation, and cancellation with no remaining temporary media. Its synthetic payloads are transport fixtures, not playable media.
+Copy `.env.example` to `.env`. Keep `LB_PROVIDER=demo` for offline use. For live mode, explicitly configure all of:
 
-## Design
+```dotenv
+LB_PROVIDER=openai
+OPENAI_API_KEY=your-own-key
+LB_MODEL=your-supported-model
+LB_INPUT_USD_PER_MILLION=your-current-input-rate
+LB_OUTPUT_USD_PER_MILLION=your-current-output-rate
+LB_RATE_DATE=YYYY-MM-DD
+LB_SESSION_BUDGET_USD=1
+```
 
-See the architecture notes in [Markdown](docs/ARCHITECTURE.md) or [PDF](docs/ARCHITECTURE.pdf) for the producer, renderer, and playback sequence. The accompanying scenarios assess coordination behavior, including duplicate requests, bounded preparation, renderer failure, and cancellation. They do not measure audiovisual quality, model performance, assessment validity, or educational outcomes.
+Use a model supporting Responses API structured outputs. Check its current rates before entering them; the sample intentionally supplies no live model or pricing defaults. Restart the backend and start a **new session** after changing provider. Fictional conversation history is sent to OpenAI in live mode with `store=false`. No real patient data should be entered.
+
+The adapter uses the [OpenAI Responses API](https://developers.openai.com/api/reference/resources/responses/methods/create). Transport behavior is tested with synthetic responses; no paid end-to-end call is included in the verification results.
+
+## Review and verification
+
+```powershell
+.venv\Scripts\python -B -m unittest discover -s tests -v
+.venv\Scripts\python -B -m avatar_sample.demo
+.venv\Scripts\python -B -m mini_platform schema --output .local/openapi.json
+npm.cmd --prefix web run types
+npm.cmd --prefix web run build
+```
+
+Frontend API types are generated from the backend's OpenAPI schema, not maintained as a second handwritten model set. CI regenerates them and checks for drift, then builds the frontend on Windows and Ubuntu. Interactive API documentation is at `/docs` while the backend runs; mutating authenticated requests require the `X-CSRF-Token` header matching the sign-in CSRF cookie.
+
+Locally verified on Windows: **27 tests passed**, the original coordinator demo passed, TypeScript checked and the production web build succeeded. Browser checks completed the learner flow, saved history, administrator failure recovery, usage/trace views, read-only review of another user's session, reload persistence and a 390px mobile layout. These checks do not validate clinical scoring, speech/avatar quality or paid provider behavior. See [verification details](docs/MINI_PLATFORM.md#verification).
+
+## Code map
+
+| Start here | Responsibility |
+| --- | --- |
+| [AGENTS.md](AGENTS.md) | Review order, commands, boundaries |
+| [Mini-platform architecture](docs/MINI_PLATFORM.md) | Data flow, state transitions and design decisions |
+| [API](mini_platform/api.py) | Authentication, permissions, typed delivery and routes |
+| [Store](mini_platform/store.py) | SQLite transactions, ownership, idempotency and usage records |
+| [Workflow](mini_platform/workflow.py) | LangGraph validation, response and commit nodes |
+| [Providers](mini_platform/providers.py) | Deterministic demo, optional OpenAI, usage/output validation |
+| [React interface](web/src/App.tsx) | Workspace navigation; separate feature components |
+| [API client](web/src/api.ts) | Cookies/CSRF, error handling and typed stream reader |
+| [Platform tests](tests/test_platform.py) | Learner journey and access/cost/failure contracts |
+| [Original coordinator architecture](docs/ARCHITECTURE.md) / [PDF](docs/ARCHITECTURE.pdf) | Existing excerpt's lifecycle |
+| [Original coordinator tests](tests/test_coordination.py) | Media ownership, bounded prefetch, fallback and cleanup |
+
+This is a local research/engineering demonstration. It deliberately uses two roles, two cases, one database and one process, with fixed workflow stages. It does not reproduce research prompts, validated rubrics, institutional authentication, GPU deployment, cloud billing reconciliation or the full production interface.
