@@ -2,7 +2,6 @@ import { useEffect, useRef, useState } from "react";
 import {
   ArrowRight,
   Check,
-  ChevronRight,
   Download,
   MessageCircle,
   Send,
@@ -19,19 +18,23 @@ import {
 import { useAuth } from "./AuthContext";
 import { money, errorText } from "./format";
 import { Notice, UsageTable } from "./ui";
-import { Avatar } from "./Avatar";
 
 export function Workspace({
   session,
   info,
   onChange,
+  onBusyChange,
 }: {
   session: Session;
   info: Info;
   onChange: (session: Session) => void;
+  onBusyChange: (busy: boolean) => void;
 }) {
   const { user } = useAuth();
   const [text, setText] = useState("");
+  const [view, setView] = useState<"feedback" | "transcript" | "usage">(
+    "feedback",
+  );
   const [pending, setPending] = useState("");
   const [draft, setDraft] = useState("");
   const [busy, setBusy] = useState(false);
@@ -41,12 +44,19 @@ export function Workspace({
   const [usageError, setUsageError] = useState("");
   const controller = useRef<AbortController | null>(null);
   const end = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    onBusyChange(busy);
+    return () => onBusyChange(false);
+  }, [busy, onBusyChange]);
   const own = session.owner_id === user?.id;
   const active =
     session.stage === "interview" || session.stage === "presentation";
   useEffect(() => {
     api<Usage[]>(`/sessions/${session.id}/usage`)
-      .then(setEvents)
+      .then((events) => {
+        setEvents(events);
+        setUsageError("");
+      })
       .catch((error) => setUsageError(errorText(error)));
   }, [session.id, session.updated]);
   useEffect(() => () => controller.current?.abort(), []);
@@ -112,131 +122,258 @@ export function Workspace({
     link.click();
     URL.revokeObjectURL(url);
   }
-  const stages = ["interview", "presentation", "feedback"];
+  const hasFeedback = Boolean(session.feedback);
+  const stages = ["Interview", "Case presentation", "Feedback"];
   const current =
-    session.stage === "completed" ? 3 : stages.indexOf(session.stage);
-  const last = [...session.messages]
-    .reverse()
-    .find((message) => message.role === "assistant");
+    session.stage === "completed"
+      ? 3
+      : ["interview", "presentation", "feedback"].indexOf(session.stage);
+  const transcript = (
+    <section className="conversation card" aria-label="Session conversation">
+      <div className="card-header">
+        <h3>
+          <MessageCircle size={18} />
+          {session.stage === "presentation"
+            ? "Case presentation"
+            : "Clinical interview"}
+        </h3>
+        <span className="badge good">{session.stage}</span>
+      </div>
+      <div className="messages" aria-label="Conversation transcript">
+        {session.messages.map((message, index) => (
+          <div className={`message ${message.role}`} key={index}>
+            <span className="message-role">
+              {message.role === "user"
+                ? "You"
+                : message.stage === "interview"
+                  ? "Virtual patient"
+                  : "Examiner"}
+            </span>
+            <p>{message.text}</p>
+          </div>
+        ))}
+        {busy && (
+          <div className="working" role="status">
+            <span className="pulse" />
+            {draft || pending}
+          </div>
+        )}
+        <div ref={end} />
+      </div>
+      {error && <Notice>{error}</Notice>}
+      {own && active && (
+        <form
+          className="composer"
+          onSubmit={(event) => {
+            event.preventDefault();
+            void action("message");
+          }}
+        >
+          <label htmlFor="message">
+            {session.stage === "interview"
+              ? "Your next question"
+              : "Your case presentation"}
+          </label>
+          <textarea
+            id="message"
+            placeholder={
+              session.stage === "interview"
+                ? "Type your question for the patient…"
+                : "Present the main concerns, your assessment and next steps…"
+            }
+            value={text}
+            maxLength={4000}
+            onChange={(event) => setText(event.target.value)}
+            disabled={busy || session.busy}
+            required
+          />
+          <div className="composer-actions">
+            <span>{text.length}/4000</span>
+            <button
+              className="primary"
+              disabled={busy || session.busy || !text.trim()}
+            >
+              <Send size={15} />
+              Send message
+            </button>
+          </div>
+        </form>
+      )}
+      {own && active && (
+        <div className="stage-action">
+          {session.stage === "interview" ? (
+            <button
+              className="secondary"
+              disabled={busy || session.busy}
+              onClick={() => void action("advance")}
+            >
+              Continue to presentation
+              <ArrowRight size={16} />
+            </button>
+          ) : (
+            <button
+              className="primary"
+              disabled={busy || session.busy}
+              onClick={() => void action("evaluate")}
+            >
+              <Sparkles size={16} />
+              Generate feedback
+            </button>
+          )}
+        </div>
+      )}
+    </section>
+  );
   return (
-    <>
+    <section className="training-session">
       <div className="session-heading">
         <div>
-          <span className="eyebrow">Fictional practice case</span>
-          <h2>{session.title}</h2>
+          <span className="eyebrow">
+            {hasFeedback ? "Session review" : "Clinical training session"}
+          </span>
+          <h1>{session.title}</h1>
+          {!own && (
+            <p className="muted">
+              Read-only review of another account's session.
+            </p>
+          )}
         </div>
         <button className="secondary" onClick={download}>
           <Download size={16} />
           Export session
         </button>
       </div>
-      <div className="steps">
+      <ol className="stage-progress" aria-label="Session progress">
         {stages.map((stage, index) => (
-          <div
+          <li
             key={stage}
             className={
               index === current ? "current" : index < current ? "finished" : ""
             }
+            aria-current={index === current ? "step" : undefined}
           >
-            <span>
-              {index < current ? <Check size={14} /> : `0${index + 1}`}
-            </span>
+            <span>{index < current ? <Check size={15} /> : index + 1}</span>
             {stage}
-            <ChevronRight size={15} />
-          </div>
+          </li>
         ))}
-      </div>
-      <div className="practice-grid">
-        <section className="conversation card">
-          <div className="card-header">
-            <h3>
-              <MessageCircle size={18} />
-              {session.stage === "presentation"
-                ? "Case presentation"
-                : "Conversation"}
-            </h3>
-            <span className="badge good">{session.stage}</span>
-          </div>
-          <div className="messages" aria-label="Conversation transcript">
-            {session.messages.map((message, index) => (
-              <div className={`message ${message.role}`} key={index}>
-                <span className="message-role">
-                  {message.role === "user"
-                    ? "You"
-                    : message.stage === "interview"
-                      ? "Practice partner"
-                      : "Examiner"}
-                </span>
-                <p>{message.text}</p>
-              </div>
-            ))}
-            {busy && (
-              <div className="working" role="status">
-                <span className="pulse" />
-                {draft || pending}
-              </div>
-            )}
-            <div ref={end} />
-          </div>
-          {error && <Notice>{error}</Notice>}
-          {own && active && (
-            <form
-              className="composer"
-              onSubmit={(event) => {
+      </ol>
+      {hasFeedback ? (
+        <>
+          <div
+            className="feedback-tabs"
+            role="tablist"
+            aria-label="Session review sections"
+            onKeyDown={(event) => {
+              const tabs = Array.from(
+                event.currentTarget.querySelectorAll<HTMLButtonElement>(
+                  '[role="tab"]',
+                ),
+              );
+              const index = tabs.indexOf(
+                document.activeElement as HTMLButtonElement,
+              );
+              const next =
+                event.key === "ArrowRight"
+                  ? (index + 1) % tabs.length
+                  : event.key === "ArrowLeft"
+                    ? (index + tabs.length - 1) % tabs.length
+                    : event.key === "Home"
+                      ? 0
+                      : event.key === "End"
+                        ? tabs.length - 1
+                        : null;
+              if (next !== null) {
                 event.preventDefault();
-                void action("message");
-              }}
-            >
-              <label htmlFor="message">
-                {session.stage === "interview"
-                  ? "Your next question"
-                  : "Your case presentation"}
-              </label>
-              <textarea
-                id="message"
-                placeholder={
-                  session.stage === "interview"
-                    ? "What has a typical day been like for you?"
-                    : "Summarize the main concerns and your next steps…"
-                }
-                value={text}
-                maxLength={4000}
-                onChange={(event) => setText(event.target.value)}
-                disabled={busy}
-                required
-              />
-              <div className="composer-actions">
-                <span>{text.length}/4000</span>
-                <button className="primary" disabled={busy || !text.trim()}>
-                  <Send size={15} />
-                  Send message
-                </button>
-              </div>
-            </form>
-          )}
+                tabs[next]?.focus();
+                tabs[next]?.click();
+              }
+            }}
+          >
+            {(
+              [
+                { id: "feedback", label: "Performance feedback" },
+                { id: "transcript", label: "Full transcript" },
+                { id: "usage", label: "Session usage" },
+              ] as const
+            ).map((item) => (
+              <button
+                key={item.id}
+                id={`tab-${item.id}`}
+                role="tab"
+                tabIndex={view === item.id ? 0 : -1}
+                aria-selected={view === item.id}
+                aria-controls="session-review-panel"
+                onClick={() => setView(item.id)}
+              >
+                {item.label}
+              </button>
+            ))}
+          </div>
+          <div
+            id="session-review-panel"
+            role="tabpanel"
+            aria-labelledby={`tab-${view}`}
+          >
+            {view === "feedback" && session.feedback && (
+              <section className="feedback card">
+                <div className="card-header">
+                  <div>
+                    <h2>Your practice feedback</h2>
+                    <p className="muted">
+                      Review your strengths and what to practise next.
+                    </p>
+                  </div>
+                  <span className="badge warm">Illustrative assessment</span>
+                </div>
+                <p>{session.feedback.summary}</p>
+                <div className="feedback-grid">
+                  <div>
+                    <h3>What worked</h3>
+                    <ul>
+                      {session.feedback.strengths.map((item) => (
+                        <li key={item}>{item}</li>
+                      ))}
+                    </ul>
+                  </div>
+                  <div>
+                    <h3>Try next time</h3>
+                    <ul>
+                      {session.feedback.improvements.map((item) => (
+                        <li key={item}>{item}</li>
+                      ))}
+                    </ul>
+                  </div>
+                  <div>
+                    {Object.entries(session.feedback.domains).map(
+                      ([domain, score]) => (
+                        <div className="domain" key={domain}>
+                          <div>
+                            {domain}
+                            <strong>{score}/5</strong>
+                          </div>
+                          <progress max={5} value={score} />
+                        </div>
+                      ),
+                    )}
+                  </div>
+                </div>
+              </section>
+            )}
+            {view === "transcript" && transcript}
+            {view === "usage" && (
+              <section className="card">
+                {usageError ? (
+                  <Notice>{usageError}</Notice>
+                ) : (
+                  <UsageTable events={events} />
+                )}
+              </section>
+            )}
+          </div>
+          {error && view !== "transcript" && <Notice>{error}</Notice>}
           {own && (
-            <div className="stage-action">
-              {session.stage === "interview" && (
-                <button
-                  className="secondary"
-                  disabled={busy || session.busy}
-                  onClick={() => void action("advance")}
-                >
-                  Continue to presentation
-                  <ArrowRight size={16} />
-                </button>
-              )}
-              {session.stage === "presentation" && (
-                <button
-                  className="primary"
-                  disabled={busy || session.busy}
-                  onClick={() => void action("evaluate")}
-                >
-                  <Sparkles size={16} />
-                  Generate feedback
-                </button>
-              )}
-              {session.stage === "feedback" && (
+            <div className="completion-action">
+              {session.stage === "feedback" ? (
                 <button
                   className="primary"
                   disabled={busy}
@@ -245,8 +382,7 @@ export function Workspace({
                   <Check size={16} />
                   Complete session
                 </button>
-              )}
-              {session.stage === "completed" && (
+              ) : (
                 <p className="success">
                   <Check size={16} />
                   Saved to your session history
@@ -254,13 +390,17 @@ export function Workspace({
               )}
             </div>
           )}
-        </section>
-        <aside className="session-aside">
-          <Avatar text={last?.text ?? ""} />
-          <section className="card session-cost">
-            <span className="eyebrow">
+        </>
+      ) : (
+        <div className="conversation-panel">{transcript}</div>
+      )}
+      <details className="card session-details">
+        <summary>Session details and usage</summary>
+        <div className="session-details-content">
+          <section className="session-cost">
+            <h3>
               {info.provider === "demo" ? "Simulated usage" : "Estimated usage"}
-            </span>
+            </h3>
             <div className="cost-number">{money(session.cost_nano_usd)}</div>
             <div className="budget-track">
               <span
@@ -274,7 +414,7 @@ export function Workspace({
             </p>
             {session.reserved_nano_usd > 0 && (
               <p>
-                {money(session.reserved_nano_usd)} is reserved for pending or
+                {money(session.reserved_nano_usd)} remains reserved for
                 unconfirmed usage.
               </p>
             )}
@@ -285,7 +425,7 @@ export function Workspace({
             </small>
           </section>
           {user?.role === "admin" && info.provider === "demo" && own && (
-            <section className="card fault-card">
+            <section className="fault-card">
               <label>
                 Failure demonstration
                 <select
@@ -300,66 +440,18 @@ export function Workspace({
                 </select>
               </label>
               <p className="muted">
-                Applies to your next model call. Inspect its result in Traces.
+                Applies to the next model call. Its result appears in Debug.
               </p>
             </section>
           )}
-        </aside>
-      </div>
-      {session.feedback && (
-        <section className="feedback card">
-          <div className="card-header">
-            <div>
-              <span className="eyebrow">Reflect and improve</span>
-              <h2>Your practice feedback</h2>
-            </div>
-            <span className="badge warm">Illustrative assessment</span>
-          </div>
-          <p>{session.feedback.summary}</p>
-          <div className="feedback-grid">
-            <div>
-              <h3>What worked</h3>
-              <ul>
-                {session.feedback.strengths.map((item) => (
-                  <li key={item}>{item}</li>
-                ))}
-              </ul>
-            </div>
-            <div>
-              <h3>Try next time</h3>
-              <ul>
-                {session.feedback.improvements.map((item) => (
-                  <li key={item}>{item}</li>
-                ))}
-              </ul>
-            </div>
-            <div>
-              {Object.entries(session.feedback.domains).map(
-                ([domain, score]) => (
-                  <div className="domain" key={domain}>
-                    <div>
-                      {domain}
-                      <strong>{score}/5</strong>
-                    </div>
-                    <progress max={5} value={score} />
-                  </div>
-                ),
-              )}
-            </div>
-          </div>
-        </section>
-      )}
-      <details className="card usage-details">
-        <summary>
-          Model calls for this session{" "}
-          <span className="badge">{events.length}</span>
-        </summary>
-        {usageError ? (
-          <Notice>{usageError}</Notice>
-        ) : (
-          <UsageTable events={events} />
-        )}
+        </div>
+        {!hasFeedback &&
+          (usageError ? (
+            <Notice>{usageError}</Notice>
+          ) : (
+            <UsageTable events={events} />
+          ))}
       </details>
-    </>
+    </section>
   );
 }
