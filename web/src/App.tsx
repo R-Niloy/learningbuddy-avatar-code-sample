@@ -3,6 +3,7 @@ import {
   Activity,
   ArrowRight,
   BookOpen,
+  Brain,
   Clock3,
   Layers3,
   LogOut,
@@ -112,9 +113,9 @@ function Dashboard() {
       <aside className="sidebar">
         <div className="brand">
           <span className="brand-icon">
-            <Layers3 />
+            <Brain />
           </span>
-          LearningBuddy<span className="mini">mini</span>
+          Learning Buddy<span className="mini">mini</span>
         </div>
         <span className="nav-label">Your workspace</span>
         <nav aria-label="Main navigation">

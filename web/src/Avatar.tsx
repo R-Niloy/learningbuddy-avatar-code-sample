@@ -52,8 +52,8 @@ export function Avatar({ text }: { text: string }) {
           role="img"
           aria-label="Illustrated practice partner"
         >
-          <circle cx="100" cy="83" r="70" fill="#d9e7dd" />
-          <path d="M32 182q3-52 68-52t68 52" fill="#507b72" />
+          <circle cx="100" cy="83" r="70" fill="#e2e8f0" />
+          <path d="M32 182q3-52 68-52t68 52" fill="#0077b6" />
           <path d="M80 115v22q20 16 40 0v-22" fill="#c68e6b" />
           <ellipse cx="100" cy="83" rx="41" ry="49" fill="#dfa981" />
           <path

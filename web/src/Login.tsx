@@ -1,11 +1,5 @@
 import { useState, type FormEvent } from "react";
-import {
-  ArrowRight,
-  ChevronRight,
-  CircleHelp,
-  Layers3,
-  ShieldCheck,
-} from "lucide-react";
+import { ArrowRight, Brain, CircleHelp, ShieldCheck } from "lucide-react";
 import { useAuth } from "./AuthContext";
 import { errorText } from "./format";
 import { Notice } from "./ui";
@@ -29,39 +23,16 @@ export function Login() {
   }
   return (
     <main className="login-layout">
-      <section className="login-story">
-        <div className="brand">
-          <span className="brand-icon">
-            <Layers3 />
-          </span>
-          LearningBuddy<span className="mini">mini</span>
-        </div>
-        <span className="eyebrow light">A space to learn by doing</span>
-        <h1>
-          Better conversations
-          <br />
-          begin with practice.
-        </h1>
-        <p>
-          Interview a fictional patient. Present your thinking. Reflect on
-          clear, structured feedback.
-        </p>
-        <div className="story-flow">
-          <span>01 · Interview</span>
-          <ChevronRight size={16} />
-          <span>02 · Present</span>
-          <ChevronRight size={16} />
-          <span>03 · Reflect</span>
-        </div>
-        <div className="login-foot">
-          <ShieldCheck size={18} />
-          Standalone research demonstration. Fictional cases only.
-        </div>
-      </section>
       <section className="login-form">
+        <div className="login-brand">
+          <span className="brand-icon">
+            <Brain />
+          </span>
+          <h1>Learning Buddy</h1>
+          <p>Clinical interview training</p>
+        </div>
         <div className="form-inner">
-          <span className="eyebrow">Your practice workspace</span>
-          <h2>Welcome back.</h2>
+          <h2>Sign in</h2>
           <p className="muted">
             Sign in with a local learner or administrator account.
           </p>
@@ -98,6 +69,10 @@ export function Login() {
             </p>
           </div>
         </div>
+        <p className="login-disclosure">
+          <ShieldCheck size={16} />
+          Fictional cases for practice
+        </p>
       </section>
     </main>
   );
