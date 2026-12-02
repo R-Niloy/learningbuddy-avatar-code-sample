@@ -28,7 +28,6 @@ flowchart TD
     Trace --> DB
     DB --> Admin[Authenticated admin costs and debug views]
     Admin --> Browser
-    Browser --> Media[Illustration and optional local browser speech]
 ```
 
 ## Session state
@@ -66,7 +65,7 @@ The cost ledger stores integer nanodollars to avoid floating-point accumulation.
 
 Request logs contain route patterns, status, duration and a generated request ID. Traces relate that request to the run and workflow stage. They contain status and stable failure reasons, not credentials, raw provider exceptions or hidden reasoning. Administrators inspect transcript content through the session access boundary. The app disables remote LangSmith tracing.
 
-The web media panel is an illustration and optionally reads text with an installed local browser voice. It does not invoke `AvatarManager`. The preserved coordinator has its own injected speech/renderer demonstration and tests; no original model, model weights or private service is shipped.
+The web interface is text-only. Its session-setup sidebar and top navigation follow LearningBuddy's main layout. Active interviews use a focused view; returning to the workspace preserves the current draft. Mobile setup opens in a native dialog, and completed sessions have separate feedback, transcript and usage tabs. The preserved coordinator has its own injected speech/renderer demonstration and tests; it is independent of the web interface.
 
 ## Verification
 
@@ -80,6 +79,7 @@ Verified locally on Windows/Python 3.12/Node 22:
 - Actual browser interaction completes interview, presentation, feedback and session completion; history and feedback survive reload.
 - Administrator browser interaction demonstrates timeout recovery, usage records, traces, account controls and read-only review of another learner's session.
 - A 390px browser viewport has no page-level horizontal overflow; desktop login/session and mobile feedback renderings were visually inspected.
+- The text-only layout preserves a draft when leaving the focused interview. Browser checks cover mobile setup, Escape/focus restoration, keyboard-operated feedback tabs and native window resizing at 1200px and 740px.
 
 The optional OpenAI adapter is tested against HTTPX MockTransport, including usage parsing and unknown usage. No paid request was made. Browser voice output, actual avatar inference, clinical validity and production deployment are not verified by these checks.
 

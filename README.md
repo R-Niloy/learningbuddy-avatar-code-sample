@@ -6,7 +6,7 @@ A runnable, small-scale view of LearningBuddy: learner and administrator access,
 
 **Offline by default.** No API key, GPU or paid call is needed after dependency installation. An optional OpenAI adapter accepts your own server-side configuration. All included cases are newly written fiction, and demonstration scores are not clinical assessments.
 
-![A completed fictional training session, feedback and simulated usage](docs/images/mini-platform.png)
+![LearningBuddy session setup, navigation and text conversation](docs/images/mini-platform.png)
 
 ## Why this is a sample
 
@@ -15,7 +15,7 @@ LearningBuddy is a larger collaborative research platform. Its main codebase con
 There are two clearly separated parts:
 
 - **`mini_platform/` and `web/`:** a new standalone adaptation of the platform's boundaries. It demonstrates the full learner/admin journey at a manageable scale; it is not the historical production application.
-- **`avatar_sample/`:** the previously published source excerpt, including the complete original avatar coordinator and text helpers. Its synthetic renderer tests remain independent of the web illustration.
+- **`avatar_sample/`:** the previously published source excerpt, including the complete original avatar coordinator and text helpers. Its synthetic renderer demonstration runs separately from the web app.
 
 [PROVENANCE.md](PROVENANCE.md) records the source revision and adaptations. My LearningBuddy contributions include most of the frontend, LangGraph orchestration across the application and avatar/application integration. Other team members trained the avatar model.
 
@@ -42,14 +42,14 @@ The database is **`.local/learningbuddy.sqlite3`**, viewable with a SQLite brows
 
 ## Walk through it
 
-1. Sign in as `learner`, choose a case and send a question.
+1. Sign in as `learner`. Choose a **Patient profile** in the session-setup sidebar and select **Start Session**. On smaller screens, open setup from the menu button.
 2. Continue to case presentation, send a summary and generate feedback.
-3. Complete the session; reopen it through **Session history**. Export its JSON from the workspace.
-4. Open **My usage** for recorded call purposes, token counts, latency and estimated cost.
-5. Sign in as `admin`. Inspect **Overview & costs**, **People & access**, and **Traces & debugging**. Administrators can review other learners' sessions, but cannot submit their turns.
-6. Start an administrator-owned case. Select **Provider timeout** or **Invalid model output** under **Failure demonstration**, then send a message. Review the visible failure and trace, restore **Normal response**, and retry.
+3. Review **Performance feedback**, **Full transcript** and **Session usage**, then complete the session. Reopen it through **My Review** or export its JSON from the workspace.
+4. Open **My Usage** for recorded call purposes, token counts, latency and estimated cost.
+5. Sign in as `admin`. Inspect **Dashboard & Costs**, **Users**, and **Debug**. Administrators can review other learners' sessions, but cannot submit their turns.
+6. Start an administrator-owned case. Expand **Session details and usage** and select **Provider timeout** or **Invalid model output** under **Failure demonstration**, then send a message. Review the visible failure and trace, restore **Normal response**, and retry.
 
-The illustrated partner is a lightweight React/SVG boundary demonstration. **Read latest reply** uses an installed local English browser voice if available; otherwise text remains usable. It does not run the research avatar model, perform speech recognition or represent model-generated lip synchronization. The original coordinator's separate tests use transport fixture bytes that are not playable media.
+The interface follows LearningBuddy's session-setup sidebar, top navigation and focused interview layout. **Back to workspace** restores navigation without discarding the current message draft. Conversations are text-only. The original coordinator's separate demonstration uses synthetic speech/renderer fixtures; it does not supply media to the web app.
 
 ## Costs and logs
 

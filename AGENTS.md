@@ -29,7 +29,7 @@ Tests, the avatar demonstration and the default web provider use synthetic I/O; 
 - `mini_platform/workflow.py`: the three-node LangGraph validation/response/commit graph and interview/presentation/feedback transitions.
 - `mini_platform/providers.py`: deterministic simulation, optional Responses API adapter, usage capture and validated output.
 - `mini_platform/config.py`, `security.py`, `http.py`: configuration, password hashing and the shared provider client.
-- `web/src/App.tsx`: navigation; `Workspace.tsx`, `Accounts.tsx`, `AdminPanel.tsx` and `Login.tsx` own their feature views.
+- `web/src/App.tsx`: navigation and focus mode; `SessionSetup.tsx` owns desktop/mobile setup, `Review.tsx` owns history cards, and `Workspace.tsx` owns text conversations and feedback tabs. `Accounts.tsx`, `AdminPanel.tsx` and `Login.tsx` own their feature views.
 - `web/src/api.ts`, `AuthContext.tsx`: shared HTTP/stream handling and authentication state.
 - `web/src/generated.ts`: generated OpenAPI types; regenerate rather than editing by hand. CI checks for drift.
 - `tests/test_platform.py`: full journey, permissions, CSRF, account revocation, costs, failures and provider-boundary tests.
@@ -44,7 +44,7 @@ Tests, the avatar demonstration and the default web provider use synthetic I/O; 
 
 The source excerpt preserves the original coordinator class bodies. Keep any later changes distinguishable from the source revision recorded in `PROVENANCE.md`, and run the tests after edits. Preserve the synthetic I/O boundary when extending demonstrations or tests.
 
-The new mini platform is an adaptation, not a copied production app. Keep its provenance distinct from the original excerpt. The React illustration does not call `AvatarManager`; original avatar HTTP routes, the periodic media sweeper and real generation models remain outside that excerpt's verification.
+The new mini platform is an adaptation, not a copied production app. Keep its provenance distinct from the original excerpt. Its web interface is text-only; original avatar HTTP routes, the periodic media sweeper and real generation models remain outside that excerpt's verification.
 
 The mini platform supports one backend process against one local SQLite database, two roles and fictional cases. Startup recovery assumes a single process. Keep remote LangSmith tracing disabled, keep unknown usage reserved, and preserve the backend ownership checks even when UI navigation already hides an action. Delivery text is streamed after validation and commit, not directly from incremental provider tokens.
 
